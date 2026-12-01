@@ -43,8 +43,8 @@ int main() {
     data_for_new_node = 89;
     res_making_new_node = create_new_node(data_for_new_node, root);
 
-    data_for_new_node = 50;
-    res_making_new_node = create_new_node(data_for_new_node, root);
+    // data_for_new_node = 50;
+    // res_making_new_node = create_new_node(data_for_new_node, root);
     
     printf("A\n");
     
@@ -56,6 +56,9 @@ int main() {
     int res_system = system("dot -Tsvg dump.dot -o dump_comp.svg");
     printf("res system %d\n", res_system);
 
+    int res_text_dump = wrap_text_tree_dump(root);
+    printf("Result of text dump %d.\n", res_text_dump);
+
     tree_errors_e result = delete_tree(root);
     if (result != TREE_SUCCESS) {
         fprintf(stderr, "ERROR troublle with deleting tree\n\tin main\n");
@@ -64,7 +67,7 @@ int main() {
     return 0;
 }
 
-tree_node_s *  tree_node_init(long int data, tree_node_s *parent) {
+tree_node_s   *tree_node_init(long int data, tree_node_s *parent) {
     assert(parent && "wrong parent pointer");
 
     tree_node_s *node = (tree_node_s *) calloc(1, sizeof(tree_node_s));
@@ -132,7 +135,7 @@ tree_errors_e   link_left_node(long int data, tree_node_s *current_node) {
     return TREE_SUCCESS;
 }
 
-tree_errors_e delete_tree(tree_node_s *current) {
+tree_errors_e   delete_tree(tree_node_s *current) {
     assert(current);
 
     while (current->left != NULL || current->right != NULL) {
@@ -187,7 +190,7 @@ tree_errors_e   create_new_node(long int data_for_new_node, tree_node_s *current
     return TREE_SUCCESS;
 }
 
-tree_errors_e node_dump(tree_node_s *current_node) {
+tree_errors_e   node_dump(tree_node_s *current_node) {
     assert(current_node && "zero pointer to current_node\n");
 
     FILE *dump_file_pointer = fopen(DEBUG_FILE_NAME, "a");
@@ -225,12 +228,14 @@ tree_errors_e node_dump(tree_node_s *current_node) {
     return TREE_SUCCESS;
 }
 
-tree_errors_e one_node_dump(tree_node_s *current_node, FILE *df_ptr, int level) {
+tree_errors_e   one_node_dump(tree_node_s *current_node, FILE *df_ptr, int level) {
     assert(df_ptr && "ERROR: wrong pointer to dump file in one_node_dump\n");
     assert(current_node && "ERROR wrong pointer to current_node(root node expected\n)");
 
     long int left;
     long int right;
+    static long int color = 0xFF5050 + 0xF0000;
+    color -= 0xF0000; 
 
     if (current_node->left != NULL) {
         left = current_node->left->data;
@@ -245,38 +250,39 @@ tree_errors_e one_node_dump(tree_node_s *current_node, FILE *df_ptr, int level) 
     else {
         right = 0;
     }
+
     if (current_node->parent != NULL) {
         fprintf(df_ptr, "\tknot_%ld [ style=filled, fillcolor=\"#C0FFC0\",  label=\"{ <data> data %ld | { <left> left %ld | <right> right %ld }} \"];\n", current_node->data, current_node->data, left, right);
-        fprintf(df_ptr, "\tknot_%ld -> knot_%ld;\n\n", current_node->data, current_node->parent->data);
+        fprintf(df_ptr, "\tknot_%ld -> knot_%ld [color = \"#%lX\"];\n\n", current_node->data, current_node->parent->data, color);
     }
     else {
         long int zero = 0;
         fprintf(df_ptr, "\tknot_%ld [ style=filled, fillcolor=\"#C0FFFF\",  label=\"{ <data> data %ld | { <left> left %ld | <right> right %ld }} \"];\n", current_node->data, current_node->data, left, right);
-        fprintf(df_ptr, "\tknot_%ld -> knot_%ld;\n\n", current_node->data, zero);
+        fprintf(df_ptr, "\tknot_%ld -> knot_%ld [color = \"#%lX\"];\n\n", current_node->data, zero, color);
     }
 
     return TREE_SUCCESS;
 }
 
-tree_errors_e tree_graph_dump(tree_node_s *current_node, FILE *df_ptr, int level) {
+tree_errors_e   tree_graph_dump(tree_node_s *current_node, FILE *df_ptr, int level) {
     assert(current_node && "Error in tree dump - zero pointer input\n");
     assert(df_ptr && "Wrong pointer to file for dump\n");
 
-    fprintf(stderr, "wetn into tree_graph_dump with node %ld\n", current_node->data);
+    fprintf(stderr, "went into tree_graph_dump with node %ld\n", current_node->data);
 
-    if (current_node->left != NULL) {
-        tree_errors_e inside_result = tree_graph_dump(current_node->left, df_ptr, level++);
-        if (inside_result != TREE_SUCCESS) {
-            fprintf(stderr, "ERROR: troubles in reqursion tree_graph_dump\n\ttXlib соболезнует...\n");
-            return TREE_DUMP_TROUBLE;
-        } 
-    }
     if (current_node->right != NULL) {
         tree_errors_e inside_result = tree_graph_dump(current_node->right, df_ptr, level++);
         if (inside_result != TREE_SUCCESS) {
             fprintf(stderr, "ERROR: troubles in reqursion tree_graph_dump left undertree\n\ttXlib соболезнует...\n");
             return TREE_DUMP_TROUBLE;
         }
+    }
+    if (current_node->left != NULL) {
+        tree_errors_e inside_result = tree_graph_dump(current_node->left, df_ptr, level++);
+        if (inside_result != TREE_SUCCESS) {
+            fprintf(stderr, "ERROR: troubles in reqursion tree_graph_dump\n\ttXlib соболезнует...\n");
+            return TREE_DUMP_TROUBLE;
+        } 
     }
     if (current_node->left == NULL && current_node->right == NULL) {
         tree_errors_e res_dump = one_node_dump(current_node, df_ptr, level++);
@@ -287,7 +293,7 @@ tree_errors_e tree_graph_dump(tree_node_s *current_node, FILE *df_ptr, int level
     return res_dump;
 }
 
-tree_errors_e wrap_graph_tree_dump(tree_node_s *current_node) {
+tree_errors_e   wrap_graph_tree_dump(tree_node_s *current_node) {
     assert(current_node && "Error in tree dump - zero pointer input");
 
     FILE *clear_pointer = fopen(GRAPH_DUMP_FILE_NAME, "w");//NOTE: clear file
@@ -300,7 +306,7 @@ tree_errors_e wrap_graph_tree_dump(tree_node_s *current_node) {
     }
 
     int level = 1;
-    fprintf(df_ptr, "digraph{\n\trankdir=TB;\n\tnode [shape=Mrecord];\n\n");
+    fprintf(df_ptr, "digraph{\n\tbgcolor=\"#1A0331\"\n\trankdir=BT;\n\tnode [shape=Mrecord];\n\n");
 
     tree_errors_e inside_result = tree_graph_dump(current_node, df_ptr, level);
     if (inside_result != TREE_SUCCESS) {
@@ -316,15 +322,20 @@ tree_errors_e wrap_graph_tree_dump(tree_node_s *current_node) {
     return TREE_SUCCESS;
 }
 
-tree_errors_e tree_text_dump(tree_node_s *current_node, FILE *tdf_ptr) {
+tree_errors_e   tree_text_dump(tree_node_s *current_node, FILE *tdf_ptr) {
     assert(current_node && "Error: zero pointer to current node\n\tIn tree_text_dump\n");
 
     fprintf(tdf_ptr, "( %ld ", current_node->data);
 
+    if (current_node->left == NULL && current_node->right == NULL) {
+        fprintf(tdf_ptr, ") ");
+        return TREE_SUCCESS;
+    }
+
     if (current_node->left != NULL) {
         tree_errors_e res__text_dump_inside = tree_text_dump(current_node->left, tdf_ptr);
         if (res__text_dump_inside != TREE_SUCCESS) {
-            fprintf(stderr, "ERROR: not succes result\n\tIn tree_text_dump left undertree\n");
+            fprintf(stderr, "ERROR: not succes result\n\tIn tree_text_dump left undertree. Current value %ld\n", current_node->data);
             return TREE_DUMP_TROUBLE;
         }
         fprintf(tdf_ptr, ") ");
@@ -339,16 +350,14 @@ tree_errors_e tree_text_dump(tree_node_s *current_node, FILE *tdf_ptr) {
         fprintf(tdf_ptr, ") ");
     }
 
-    if (current_node->left == NULL && current_node->right == NULL) {
-        fprintf(tdf_ptr, ") ");
-        return TREE_SUCCESS;
-    }
-
-    return TREE_DUMP_TROUBLE;
+    return TREE_SUCCESS;
 }
 
-tree_errors_e wrap_text_tree_dump(tree_node_s *current_node) {
+tree_errors_e   wrap_text_tree_dump(tree_node_s *current_node) {
     assert(current_node && "Error: zero pointer to current node\n\tIn wrap_text_tree_dump\n");
+
+    FILE *clear_pointer = fopen(TEXT_DUMP_FILE_NAME, "w");//NOTE: clear file
+    fclose(clear_pointer);
 
     FILE *tdf_ptr = fopen(TEXT_DUMP_FILE_NAME, "a");
     if (tdf_ptr == NULL) {

@@ -39,6 +39,7 @@ tree_errors_e tree_graph_dump(tree_node_s *current_node, FILE *df_ptr, int line)
 tree_errors_e wrap_graph_tree_dump(tree_node_s *current_node);
 tree_errors_e tree_text_dump(tree_node_s *current_node, FILE *tdf_ptr);
 tree_errors_e wrap_text_tree_dump(tree_node_s *current_node);
+tree_errors_e line_print(tree_node_s *current_node);
 
 tree_node_s error_node_CONST = {
             .data = 2989,
