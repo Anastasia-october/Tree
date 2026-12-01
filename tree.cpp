@@ -252,8 +252,14 @@ tree_errors_e   one_node_dump(tree_node_s *current_node, FILE *df_ptr, int level
     }
 
     if (current_node->parent != NULL) {
-        fprintf(df_ptr, "\tknot_%ld [ style=filled, fillcolor=\"#C0FFC0\",  label=\"{ <data> data %ld | { <left> left %ld | <right> right %ld }} \"];\n", current_node->data, current_node->data, left, right);
-        fprintf(df_ptr, "\tknot_%ld -> knot_%ld [color = \"#%lX\"];\n\n", current_node->data, current_node->parent->data, color);
+        if (current_node->parent->left == current_node) {
+          fprintf(df_ptr, "\tknot_%ld [ style=filled, fillcolor=\"#C0FFC0\",  label=\"{ <data> data %ld | { <left> left %ld | <right> right %ld }} \"];\n", current_node->data, current_node->data, left, right);
+          fprintf(df_ptr, "\tknot_%ld -> knot_%ld:left [color = \"#%lX\"];\n\n", current_node->data, current_node->parent->data, color);
+        }
+        else {
+          fprintf(df_ptr, "\tknot_%ld [ style=filled, fillcolor=\"#C0FFC0\",  label=\"{ <data> data %ld | { <left> left %ld | <right> right %ld }} \"];\n", current_node->data, current_node->data, left, right);
+          fprintf(df_ptr, "\tknot_%ld -> knot_%ld:right [color = \"#%lX\"];\n\n", current_node->data, current_node->parent->data, color);
+        }
     }
     else {
         long int zero = 0;
@@ -270,6 +276,8 @@ tree_errors_e   tree_graph_dump(tree_node_s *current_node, FILE *df_ptr, int lev
 
     fprintf(stderr, "went into tree_graph_dump with node %ld\n", current_node->data);
 
+    tree_errors_e res_dump = one_node_dump(current_node, df_ptr, level++);
+    
     if (current_node->right != NULL) {
         tree_errors_e inside_result = tree_graph_dump(current_node->right, df_ptr, level++);
         if (inside_result != TREE_SUCCESS) {
@@ -277,6 +285,7 @@ tree_errors_e   tree_graph_dump(tree_node_s *current_node, FILE *df_ptr, int lev
             return TREE_DUMP_TROUBLE;
         }
     }
+
     if (current_node->left != NULL) {
         tree_errors_e inside_result = tree_graph_dump(current_node->left, df_ptr, level++);
         if (inside_result != TREE_SUCCESS) {
@@ -284,12 +293,7 @@ tree_errors_e   tree_graph_dump(tree_node_s *current_node, FILE *df_ptr, int lev
             return TREE_DUMP_TROUBLE;
         } 
     }
-    if (current_node->left == NULL && current_node->right == NULL) {
-        tree_errors_e res_dump = one_node_dump(current_node, df_ptr, level++);
-        return res_dump;
-    }
 
-    tree_errors_e res_dump = one_node_dump(current_node, df_ptr, level++);
     return res_dump;
 }
 
@@ -338,7 +342,9 @@ tree_errors_e   tree_text_dump(tree_node_s *current_node, FILE *tdf_ptr) {
             fprintf(stderr, "ERROR: not succes result\n\tIn tree_text_dump left undertree. Current value %ld\n", current_node->data);
             return TREE_DUMP_TROUBLE;
         }
-        fprintf(tdf_ptr, ") ");
+        if (current_node->right == NULL) {
+            fprintf(tdf_ptr, ") ");
+        }
     }
 
      if (current_node->right != NULL) {
@@ -360,6 +366,7 @@ tree_errors_e   wrap_text_tree_dump(tree_node_s *current_node) {
     fclose(clear_pointer);
 
     FILE *tdf_ptr = fopen(TEXT_DUMP_FILE_NAME, "a");
+    setvbuf(tdf_ptr, NULL, _IONBF, 0);
     if (tdf_ptr == NULL) {
         fprintf(stderr, "ERROR: zero poiner to file for text dump\n\tIn tree_text_dump\n");
         return TREE_OPEN_FILE_TROUBLE;
