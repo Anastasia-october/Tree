@@ -3,40 +3,17 @@ digraph{
 	rankdir=BT;
 	node [shape=Mrecord];
 
-	knot_50 [ style=filled, fillcolor="#C0FFFF",  label="{ <data> data 50 | { <left> left 47 | <right> right 60 }} "];
-	knot_50 -> knot_0 [color = "#FF5050"];
+	knot_90 [ style=filled, fillcolor="#C0FFFF",  label="{ <data> data 90 | { <left> left 60 | <right> right 120 }} "];
+	knot_120 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 120 | { <left> left 0 | <right> right 0 }} "];
+	knot_120 -> knot_90:right [color = "#F05050"];
 
-	knot_60 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 60 | { <left> left 59 | <right> right 69 }} "];
-	knot_60 -> knot_50:right [color = "#F05050"];
+	knot_60 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 60 | { <left> left 30 | <right> right 70 }} "];
+	knot_60 -> knot_90:left [color = "#E15050"];
 
-	knot_69 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 69 | { <left> left 0 | <right> right 91 }} "];
-	knot_69 -> knot_60:right [color = "#E15050"];
+	knot_70 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 70 | { <left> left 0 | <right> right 0 }} "];
+	knot_70 -> knot_60:right [color = "#D25050"];
 
-	knot_91 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 91 | { <left> left 89 | <right> right 0 }} "];
-	knot_91 -> knot_69:right [color = "#D25050"];
-
-	knot_89 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 89 | { <left> left 0 | <right> right 0 }} "];
-	knot_89 -> knot_91:left [color = "#C35050"];
-
-	knot_59 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 59 | { <left> left 0 | <right> right 0 }} "];
-	knot_59 -> knot_60:left [color = "#B45050"];
-
-	knot_47 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 47 | { <left> left 20 | <right> right 0 }} "];
-	knot_47 -> knot_50:left [color = "#A55050"];
-
-	knot_20 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 20 | { <left> left 16 | <right> right 33 }} "];
-	knot_20 -> knot_47:left [color = "#965050"];
-
-	knot_33 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 33 | { <left> left 0 | <right> right 36 }} "];
-	knot_33 -> knot_20:right [color = "#875050"];
-
-	knot_36 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 36 | { <left> left 0 | <right> right 0 }} "];
-	knot_36 -> knot_33:right [color = "#785050"];
-
-	knot_16 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 16 | { <left> left 3 | <right> right 0 }} "];
-	knot_16 -> knot_20:left [color = "#695050"];
-
-	knot_3 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 3 | { <left> left 0 | <right> right 0 }} "];
-	knot_3 -> knot_16:left [color = "#5A5050"];
+	knot_30 [ style=filled, fillcolor="#C0FFC0",  label="{ <data> data 30 | { <left> left 0 | <right> right 0 }} "];
+	knot_30 -> knot_60:left [color = "#C35050"];
 
 }
